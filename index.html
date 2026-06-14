@@ -141,6 +141,22 @@
     <button id="btnHidePanel" class="panel-hide-btn" title="إخفاء لوحة التحكم">إخفاء</button>
     <h3>التحكم بالخريطة</h3>
 
+    <!-- ابدأ هنا: فلتر البراند والمدينة -->
+    <div class="group" style="background:#f0f7ff;border:1px solid #cfe3ff;border-radius:10px;padding:8px;">
+      <label style="font-weight:700;">① ابدأ بتحديد البراند</label>
+      <select id="brandFilter">
+        <option value="">— كل البراندات —</option>
+        <option value="LCP">كازباستا (LCP)</option>
+        <option value="OKS">أوكاشي (OKS)</option>
+        <option value="PSK">بوشاك (PSK)</option>
+      </select>
+      <label style="margin-top:8px;">② المدينة</label>
+      <select id="cityFilter">
+        <option value="">— كل المدن —</option>
+      </select>
+      <div style="font-size:11px;color:#666;margin-top:6px;">بعد اختيار البراند تظهر فروعه على الخريطة، ثم ابحث عن المواقع وشركات التوصيل والمنافسين.</div>
+    </div>
+
     <!-- فروع (اختيار واحد قديم) -->
     <div class="group">
       <label for="branchSelect">اختر الفرع (اختيار واحد)</label>
@@ -224,7 +240,10 @@
 
   <!-- وسيلة إيضاح -->
   <div class="legend">
-    <div class="item"><span class="swatch" style="background:#bbdefb; opacity:.7"></span> كثافة سكانية منخفضة</div>
+    <div class="item"><span class="swatch" style="background:#c0392b; border-radius:50%;"></span> كازباستا (LCP)</div>
+    <div class="item"><span class="swatch" style="background:#8e44ad; border-radius:50%;"></span> أوكاشي (OKS)</div>
+    <div class="item"><span class="swatch" style="background:#e67e22; border-radius:50%;"></span> بوشاك (PSK)</div>
+    <div class="item" style="border-top:1px solid #eee; margin-top:4px; padding-top:4px;"><span class="swatch" style="background:#bbdefb; opacity:.7"></span> كثافة سكانية منخفضة</div>
     <div class="item"><span class="swatch" style="background:#ffe0b2; opacity:.7"></span> كثافة سكانية متوسطة</div>
     <div class="item"><span class="swatch" style="background:#ffcdd2; opacity:.9"></span> كثافة سكانية عالية</div>
   </div>
@@ -323,6 +342,8 @@
       .catch(err => console.error('failed loading jeddah topo', err));
 
     // DOM
+    const brandFilter     = document.getElementById('brandFilter');
+    const cityFilter      = document.getElementById('cityFilter');
     const branchSelect    = document.getElementById('branchSelect');
     const btnShowAll      = document.getElementById('btnShowAll');
     const btnClear        = document.getElementById('btnClear');
@@ -354,6 +375,8 @@
       selectedBranches: new Set(),
       selectedAreas: new Set(),
       areasVisible: true,
+      selectedBrand: '',
+      selectedCity: '',
     };
 let isAddModeActive = false;
 
@@ -837,8 +860,104 @@ if (btnKuduFeatured) {
   { latitude: 24.79381508, longitude: 46.65486603, name: 'LCP-095 One Square', mall: false  },
   { latitude: 24.83394417, longitude: 46.78764366, name: 'LCP-092 Nagah', mall: false  },
 
+  // ===== أوكاشي OKS =====
+  { latitude: 24.81769,     longitude: 46.73232,    name: 'OKS-002 Qurtoba Plaza',   brand: 'OKS', city: 'Riyadh', mall: false },
+  { latitude: 26.40396,     longitude: 50.05751,    name: 'OKS-003 Faisaliah Plaza', brand: 'OKS', city: 'Dammam', mall: false },
+  { latitude: 26.36001,     longitude: 50.18896,    name: 'OKS-004 Raka Plaza',      brand: 'OKS', city: 'Khobar', mall: false },
+  { latitude: 25.39253,     longitude: 49.56154,    name: 'OKS-005 Salam Plaza',     brand: 'OKS', city: 'Hassa',  mall: false },
+  { latitude: 26.47344,     longitude: 50.06013,    name: 'OKS-006 Buhairah Plaza',  brand: 'OKS', city: 'Dammam', mall: false },
+  { latitude: 27.00121,     longitude: 49.66012,    name: 'OKS-009 Jubail Centro',   brand: 'OKS', city: 'Jubail', mall: false },
+  { latitude: 25.34576024,  longitude: 49.6137765,  name: 'OKS-013 Hofuf Plaza',     brand: 'OKS', city: 'Hassa',  mall: false },
+  { latitude: 21.41912909,  longitude: 39.82551031, name: 'OKS-014 Clock Tower',     brand: 'OKS', city: 'Makkah', mall: true  },
+  { latitude: 24.77003134,  longitude: 46.60225044, name: 'OKS-015 Boulevard City',  brand: 'OKS', city: 'Riyadh', mall: true  },
+  { latitude: 26.32659839,  longitude: 50.21414507, name: 'OKS-016 Hessa Square',    brand: 'OKS', city: 'Khobar', mall: false },
+  { latitude: 25.3475648,   longitude: 49.59037943, name: 'OKS-017 Lathah Plaza',    brand: 'OKS', city: 'Hassa',  mall: false },
+  { latitude: 26.58703979,  longitude: 50.02086197, name: 'OKS-018 C Front Qatif',   brand: 'OKS', city: 'Qatif',  mall: false },
+  { latitude: 24.805904,    longitude: 46.6929663,  name: 'OKS-019 Nada Plaza',      brand: 'OKS', city: 'Riyadh', mall: false },
+  { latitude: 24.70218919,  longitude: 46.8345502,  name: 'OKS-020 Joy Avenue',      brand: 'OKS', city: 'Riyadh', mall: false },
+
+  // ===== بوشاك PSK =====
+  { latitude: 27.00122143,  longitude: 49.66017563, name: 'PSK-001 Jubail Centro',    brand: 'PSK', city: 'Jubail', mall: false },
+  { latitude: 26.39085478,  longitude: 50.03937414, name: 'PSK-002 Nakhil Mall DMM',  brand: 'PSK', city: 'Dammam', mall: true  },
+  { latitude: 25.42356667,  longitude: 49.59629669, name: 'PSK-021 Amer Mall',        brand: 'PSK', city: 'Hassa',  mall: true  },
+  { latitude: 26.40058227,  longitude: 50.11743531, name: 'PSK-005 Othaim Mall DMM',  brand: 'PSK', city: 'Dammam', mall: true  },
+  { latitude: 26.46840697,  longitude: 50.06031323, name: 'PSK-006 Buhairah Plaza',   brand: 'PSK', city: 'Dammam', mall: false },
+  { latitude: 25.39260829,  longitude: 49.56127779, name: 'PSK-007 Al Salam Plaza',   brand: 'PSK', city: 'Hassa',  mall: false },
+  { latitude: 24.70212524,  longitude: 46.83446734, name: 'PSK-030 Joy Avenue',       brand: 'PSK', city: 'Riyadh', mall: false },
+  { latitude: 26.3599268,   longitude: 50.18939837, name: 'PSK-009 Rakah Plaza',      brand: 'PSK', city: 'Khobar', mall: false },
+  { latitude: 26.20807512,  longitude: 50.19641854, name: 'PSK-010 Aziziya Plaza',    brand: 'PSK', city: 'Khobar', mall: false },
+  { latitude: 25.3656,      longitude: 49.640795,   name: 'PSK-011 Firdous Plaza',    brand: 'PSK', city: 'Hassa',  mall: false },
+  { latitude: 26.40376,     longitude: 50.05749,    name: 'PSK-031 Faisaliah Plaza',  brand: 'PSK', city: 'Dammam', mall: false },
+  { latitude: 26.30445712,  longitude: 50.16930667, name: 'PSK-013 Dhahran Mall',     brand: 'PSK', city: 'Khobar', mall: true  },
+  { latitude: 26.34807,     longitude: 50.14336,    name: 'PSK-014 Doha Plaza',       brand: 'PSK', city: 'Khobar', mall: false },
+  { latitude: 24.82795,     longitude: 46.7279,     name: 'PSK-015 Park Avenue',      brand: 'PSK', city: 'Riyadh', mall: true  },
+  { latitude: 21.7739741,   longitude: 39.16879341, name: 'PSK-016 Village Mall',     brand: 'PSK', city: 'Jeddah', mall: true  },
+  { latitude: 24.81172,     longitude: 46.76987,    name: 'PSK-028 Yarmook',          brand: 'PSK', city: 'Riyadh', mall: false },
+  { latitude: 21.42967731,  longitude: 40.49861375, name: 'PSK-018 The Park Mall',    brand: 'PSK', city: 'Taif',   mall: true  },
+  { latitude: 24.80578,     longitude: 46.6929,     name: 'PSK-029 Nada Plaza',       brand: 'PSK', city: 'Riyadh', mall: false },
+  { latitude: 21.50720749,  longitude: 39.22371192, name: 'PSK-020 Salam Mall',       brand: 'PSK', city: 'Jeddah', mall: true  },
+  { latitude: 25.34729967,  longitude: 49.59036972, name: 'PSK-022 Lathah Plaza',     brand: 'PSK', city: 'Hassa',  mall: false },
+  { latitude: 24.59145,     longitude: 46.62266,    name: 'PSK-023 Badiah Plaza',     brand: 'PSK', city: 'Riyadh', mall: false },
+  { latitude: 21.41901224,  longitude: 39.82540532, name: 'PSK-024 Clock Tower',      brand: 'PSK', city: 'Makkah', mall: true  },
+  { latitude: 21.50603,     longitude: 39.21792,    name: 'PSK-025 Andalus Mall',     brand: 'PSK', city: 'Jeddah', mall: true  },
+  { latitude: 24.7685377,   longitude: 46.60449008, name: 'PSK-026 Boulevard City',   brand: 'PSK', city: 'Riyadh', mall: true  },
+  { latitude: 26.58712,     longitude: 50.02121,    name: 'PSK-027 C Front Qatif',    brand: 'PSK', city: 'Qatif',  mall: false },
 
     ];
+
+    // === توحيد الحقول: تعيين البراند والمدينة لكل فرع ===
+    // الفروع القديمة (كازباستا) ليست لديها brand/city → نضبطها افتراضيًا ونستنتج المدينة من الإحداثيات.
+    function normalizeCityName(raw){
+      const c = (raw == null ? '' : String(raw)).trim().toLowerCase();
+      const map = {
+        'ryd':'Riyadh', 'riyadh':'Riyadh', 'الرياض':'Riyadh',
+        'dammam':'Dammam', 'dmm':'Dammam', 'الدمام':'Dammam',
+        'khobar':'Khobar', 'alkhobar':'Khobar', 'kho':'Khobar', 'dhahran':'Khobar', 'الخبر':'Khobar',
+        'hassa':'Hassa', 'alhassa':'Hassa', 'ahsa':'Hassa', 'alahsa':'Hassa', 'hofuf':'Hassa', 'الأحساء':'Hassa', 'الاحساء':'Hassa',
+        'jubal':'Jubail', 'jubail':'Jubail', 'الجبيل':'Jubail',
+        'mekkah':'Makkah', 'makkah':'Makkah', 'mecca':'Makkah', 'مكة':'Makkah',
+        'qatif':'Qatif', 'القطيف':'Qatif',
+        'jeddah':'Jeddah', 'jedah':'Jeddah', 'jed':'Jeddah', 'جدة':'Jeddah',
+        'taif':'Taif', 'الطائف':'Taif',
+        'kharj':'Kharj', 'buraydah':'Buraydah', 'buraiydah':'Buraydah', 'hail':'Hail', 'onaizah':'Onaizah'
+      };
+      return map[c] || (raw ? String(raw) : '');
+    }
+
+    // استنتاج المدينة من الإحداثيات للفروع التي لا تحمل مدينة (كازباستا)
+    function cityFromCoords(lat, lng){
+      // الغرب
+      if (lng < 41) {
+        if (lng < 39.5) return 'Jeddah';
+        if (lng < 40.1) return 'Makkah';
+        return 'Taif';
+      }
+      // القصيم
+      if (lng >= 43.5 && lng < 44.5) return (lat < 26.2) ? 'Onaizah' : 'Buraydah';
+      // حائل
+      if (lng >= 41 && lng < 42.5) return 'Hail';
+      // الرياض / الخرج
+      if (lng >= 46 && lng < 47.7) return (lng > 47.0 && lat < 24.4) ? 'Kharj' : 'Riyadh';
+      // المنطقة الشرقية
+      if (lng >= 49 && lng < 50.5) {
+        if (lat >= 25.2 && lat < 25.6) return 'Hassa';
+        if (lat >= 26.9) return 'Jubail';
+        if (lat >= 26.5) return 'Qatif';
+        if (lat >= 26.36) return 'Dammam';
+        return 'Khobar';
+      }
+      return 'Other';
+    }
+
+    BRANCHES.forEach(b => {
+      if (!b.brand) b.brand = 'LCP';
+      if (!b.city)  b.city  = cityFromCoords(b.latitude, b.longitude);
+      b.city = normalizeCityName(b.city);
+    });
+
+    // ألوان البراندات على الخريطة
+    const BRAND_COLORS = { LCP: '#c0392b', OKS: '#8e44ad', PSK: '#e67e22' };
+    const BRAND_LABELS = { LCP: 'كازباستا (LCP)', OKS: 'أوكاشي (OKS)', PSK: 'بوشاك (PSK)' };
 
 // === McDonald's Points (37) ===
 const MCDONALDS = [
@@ -2268,20 +2387,62 @@ const AREAS_GEOJSON = {
     /********************
      * (5) قوائم التحديد (Checkboxes)
      ********************/
+    // هل يطابق الفرع فلتر البراند/المدينة الحالي؟
+    function branchMatchesFilter(b){
+      const brandOk = !state.selectedBrand || b.brand === state.selectedBrand;
+      const cityOk  = !state.selectedCity  || b.city  === state.selectedCity;
+      return brandOk && cityOk;
+    }
+
     function populateBranchesDropdown(){
       branchSelect.innerHTML = '<option value="">— اختر فرعًا —</option>';
-      BRANCHES.forEach((b,i)=>{ const o=document.createElement('option'); o.value=String(i); o.textContent=b.name; branchSelect.appendChild(o); });
+      BRANCHES.forEach((b,i)=>{
+        if (!branchMatchesFilter(b)) return;
+        const o=document.createElement('option'); o.value=String(i); o.textContent=b.name; branchSelect.appendChild(o);
+      });
     }
 
     function populateBranchChecklist(){
       branchChecklist.innerHTML = '';
       BRANCHES.forEach((b,i)=>{
+        if (!branchMatchesFilter(b)) return;
         const id = `b_${i}`;
+        const checked = state.selectedBranches.has(i) ? ' checked' : '';
         const label = document.createElement('label');
         label.htmlFor = id;
-        label.innerHTML = `<input type="checkbox" id="${id}" data-idx="${i}"> ${b.name}`;
+        label.innerHTML = `<input type="checkbox" id="${id}" data-idx="${i}"${checked}> ${b.name}`;
         branchChecklist.appendChild(label);
       });
+    }
+
+    // تعبئة قائمة المدن حسب البراند المحدد (بدون تكرارات)
+    function populateCityFilter(){
+      const cities = [...new Set(
+        BRANCHES
+          .filter(b => !state.selectedBrand || b.brand === state.selectedBrand)
+          .map(b => b.city)
+          .filter(Boolean)
+      )].sort();
+      const prev = state.selectedCity;
+      cityFilter.innerHTML = '<option value="">— كل المدن —</option>';
+      cities.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; cityFilter.appendChild(o); });
+      // أبقِ المدينة المحددة إن كانت ما زالت متاحة
+      if (prev && cities.includes(prev)) cityFilter.value = prev; else state.selectedCity = '';
+    }
+
+    // تطبيق فلتر البراند/المدينة على القوائم والخريطة
+    function applyBranchFilter(){
+      const autoSelect = !!state.selectedBrand;
+      state.selectedBranches.clear();
+      if (autoSelect){
+        BRANCHES.forEach((b,i)=>{ if (branchMatchesFilter(b)) state.selectedBranches.add(i); });
+      }
+      populateBranchesDropdown();
+      populateBranchChecklist();
+      renderSelectedBranches();
+      if (autoSelect){
+        const bb = fitBoundsOf(branchMarkers); if (bb) map.fitBounds(bb, { padding:[20,20] });
+      }
     }
 
     function populateAreaChecklist(){
@@ -2319,22 +2480,31 @@ const AREAS_GEOJSON = {
 /********************
      * (6) الرسم بحسب التحديد
      ********************/
-    const branchIcon = L.divIcon({
-  html:'<div style="width:18px;height:18px;background:#c33;border-radius:50%;"></div>',
-  className: '', // أفرغ الكلاس حتى لا يضيف Leaflet مربعات إضافية
-  iconSize:[13,13], 
-  iconAnchor:[9,9]
-});
-
+    const _branchIconCache = {};
+    function brandIconFor(brand){
+      if (_branchIconCache[brand]) return _branchIconCache[brand];
+      const color = BRAND_COLORS[brand] || '#c33';
+      const icon = L.divIcon({
+        html:`<div style="width:16px;height:16px;background:${color};border:2px solid #fff;border-radius:50%;box-shadow:0 0 4px rgba(0,0,0,.45);"></div>`,
+        className: '', // أفرغ الكلاس حتى لا يضيف Leaflet مربعات إضافية
+        iconSize:[16,16],
+        iconAnchor:[8,8]
+      });
+      _branchIconCache[brand] = icon;
+      return icon;
+    }
 
     function addBranchMarker(b){
-      return L.marker([b.latitude, b.longitude], { icon: branchIcon })
-              .bindPopup(b.name)
+      const brand = b.brand || 'LCP';
+      const popup = `<b>${b.name}</b><br>${BRAND_LABELS[brand] || brand}${b.city ? ' — ' + b.city : ''}`;
+      return L.marker([b.latitude, b.longitude], { icon: brandIconFor(brand) })
+              .bindPopup(popup)
               .addTo(branchMarkers);
     }
 
     // مساعد: قراءة نوع الموقع (مول/بلازا) من خصائص متعددة ودعم العربية/الإنجليزية
     function getPlaceType(b){
+      if (b && typeof b.mall === 'boolean') return b.mall ? 'mall' : 'plaza';
       const raw = (b && (b.mallOrPlaza ?? b['مول او بلازا'] ?? b.placeType ?? '')).toString().trim().toLowerCase();
       if (!raw) return '';
       if (raw.includes('مول') || raw === 'mall') return 'mall';
@@ -2342,10 +2512,10 @@ const AREAS_GEOJSON = {
       return '';
     }
 
-    // اختيار فروع كازباستا حسب النوع (مول/بلازا)
+    // اختيار فروع كازباستا (LCP) حسب النوع (مول/بلازا)
     function selectKazByPlace(target){
       state.selectedBranches.clear();
-      BRANCHES.forEach((b,i) => { if (getPlaceType(b) === target) state.selectedBranches.add(i); });
+      BRANCHES.forEach((b,i) => { if (b.brand === 'LCP' && getPlaceType(b) === target) state.selectedBranches.add(i); });
       // مزامنة صناديق الاختيار
       if (branchChecklist) {
         branchChecklist.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -2408,6 +2578,19 @@ const AREAS_GEOJSON = {
     /********************
      * (7) التفاعلات
      ********************/
+    // فلتر البراند: عند الاختيار تظهر فروع البراند ويُعاد بناء قائمة المدن
+    brandFilter.addEventListener('change', e => {
+      state.selectedBrand = e.target.value;
+      state.selectedCity = '';
+      populateCityFilter();
+      applyBranchFilter();
+    });
+    // فلتر المدينة
+    cityFilter.addEventListener('change', e => {
+      state.selectedCity = e.target.value;
+      applyBranchFilter();
+    });
+
     // اختيار واحد قديم
     branchSelect.addEventListener('change', e => {
       const v = e.target.value; if(v==='') return;
@@ -2415,7 +2598,8 @@ const AREAS_GEOJSON = {
       const b = BRANCHES[idx]; if(b) map.setView([b.latitude, b.longitude], 13);
     });
     btnShowAll.addEventListener('click', () => {
-      state.selectedBranches = new Set(BRANCHES.map((_,i)=>i));
+      state.selectedBranches.clear();
+      BRANCHES.forEach((b,i)=>{ if (branchMatchesFilter(b)) state.selectedBranches.add(i); });
       branchChecklist.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=true);
       renderSelectedBranches();
       const bb = fitBoundsOf(branchMarkers); if (bb) map.fitBounds(bb, {padding:[20,20]});
@@ -2431,7 +2615,8 @@ const AREAS_GEOJSON = {
       }
     });
     btnBranchesAll.addEventListener('click', ()=>{
-      state.selectedBranches = new Set(BRANCHES.map((_,i)=>i));
+      state.selectedBranches.clear();
+      BRANCHES.forEach((b,i)=>{ if (branchMatchesFilter(b)) state.selectedBranches.add(i); });
       branchChecklist.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=true);
       renderSelectedBranches();
     });
@@ -2496,6 +2681,7 @@ const AREAS_GEOJSON = {
      * (8) تشغيل أولي
      ********************/
     function populateAll(){
+      populateCityFilter();
       populateBranchesDropdown();
       populateBranchChecklist();
       populateAreaChecklist();
